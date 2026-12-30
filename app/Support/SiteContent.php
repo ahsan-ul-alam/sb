@@ -10,7 +10,7 @@ use Illuminate\Support\HtmlString;
 
 class SiteContent
 {
-    private const KEY = 'site.landing.v2';
+    private const KEY = 'site.landing.v3';
 
     public static function flush(): void
     {
@@ -30,7 +30,7 @@ class SiteContent
 
             $items = ContentItem::where('is_active', true)->orderBy('sort')->orderBy('id')->get()
                 ->groupBy('type')
-                ->map(fn ($g) => $g->map(fn ($i) => $i->data)->values()->all())
+                ->map(fn ($g) => $g->map(fn ($i) => self::withImageUrls($i))->values()->all())
                 ->all();
 
             $products = Product::where('is_active', true)->latest()->latest('id')->take(self::storeCount($s))->get()
@@ -38,6 +38,20 @@ class SiteContent
 
             return ['s' => $s, 'items' => $items, 'products' => $products, 'productTotal' => Product::where('is_active', true)->count()];
         });
+    }
+
+    /** Item data plus a `<field>_url` for each of its image fields. */
+    private static function withImageUrls(ContentItem $item): array
+    {
+        $data = $item->data;
+        foreach (SiteSchema::items()[$item->type]['fields'] ?? [] as $field) {
+            if ($field['type'] === 'image') {
+                $path = $data[$field['key']] ?? null;
+                $data[$field['key'].'_url'] = $path ? '/storage/'.ltrim($path, '/') : null;
+            }
+        }
+
+        return $data;
     }
 
     /** Products per page in the landing store. */

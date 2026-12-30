@@ -88,6 +88,7 @@
       @if ($on('process') && !empty($it['step']))<li><a href="#process">Process</a></li>@endif
       @if ($on('store'))<li><a href="#store">Store</a></li>@endif
       @if ($on('work') && !empty($it['case']))<li><a href="#work">Work</a></li>@endif
+      @if ($on('team') && !empty($it['team']))<li><a href="#team">Team</a></li>@endif
       @if ($on('faq') && !empty($it['faq']))<li><a href="#faq">FAQ</a></li>@endif
       {{-- account links live in the mobile menu because the header buttons are hidden on phones --}}
       @auth
@@ -262,6 +263,35 @@
     <div class="cases">
       @foreach ($it['case'] as $c)
         <article class="case rv"><div><small>{{ $c['category'] }}</small><h3>{{ $c['title'] }}</h3><p>{{ $c['description'] }}</p></div><div class="big">{{ $c['metric'] }}<span>{{ $c['metric_label'] }}</span></div></article>
+      @endforeach
+    </div>
+  </div>
+</section>
+@endif
+
+{{-- TEAM: each portrait is a tab that opens that member's message --}}
+@if ($on('team') && !empty($it['team']))
+<section class="tm" id="team">
+  <div class="wrap">
+    <div class="tm-head">
+      <span class="eyebrow">{{ $s['team_eyebrow'] }}</span>
+      <h2 class="h2">{{ C::emph($s['team_title']) }}</h2>
+      <p class="sub">{{ $s['team_sub'] }}</p>
+    </div>
+    <div class="comb rv" role="tablist" aria-label="Team members">
+      @foreach ($it['team'] as $i => $m)
+        <button type="button" class="hx" role="tab" id="member-{{ $i }}" aria-controls="message-{{ $i }}" aria-selected="{{ $i === 0 ? 'true' : 'false' }}" aria-label="{{ $m['name'] }}{{ empty($m['role']) ? '' : ', '.$m['role'] }}">
+          <span class="img">@if ($m['photo_url'])<img src="{{ $m['photo_url'] }}" alt="" data-name="{{ $m['name'] }}" loading="lazy">@else<span class="ph" aria-hidden="true"><b>{{ mb_strtoupper(mb_substr($m['name'], 0, 1)) }}</b></span>@endif</span>
+          <span class="nm">{{ $m['name'] }}</span>
+        </button>
+      @endforeach
+    </div>
+    <div class="says">
+      @foreach ($it['team'] as $i => $m)
+        <figure class="say @if ($i === 0) on @endif" role="tabpanel" id="message-{{ $i }}" aria-labelledby="member-{{ $i }}">
+          <blockquote>{{ $m['message'] }}</blockquote>
+          <figcaption><b>{{ $m['name'] }}</b>@if (!empty($m['role']))<span>{{ $m['role'] }}</span>@endif @if (!empty($m['link']))<a href="{{ $safeUrl($m['link']) }}" target="_blank" rel="noopener noreferrer" aria-label="View {{ $m['name'] }}'s profile">View profile</a>@endif</figcaption>
+        </figure>
       @endforeach
     </div>
   </div>

@@ -50,13 +50,7 @@ class SiteAdminController extends Controller
         foreach ($fields as $field) {
             $k = $field['key'];
             if ($field['type'] === 'image') {
-                if ($request->hasFile($k)) {
-                    $this->deleteImage($current[$k] ?? null);
-                    $new[$k] = $request->file($k)->store('site', 'public');
-                } elseif ($request->boolean($k.'_remove')) {
-                    $this->deleteImage($current[$k] ?? null);
-                    $new[$k] = null;
-                }
+                $new[$k] = $this->saveImage($request, $k, $current[$k] ?? null);
             } elseif ($field['type'] === 'bool') {
                 $new[$k] = $request->boolean($k);
             } else {
@@ -79,7 +73,12 @@ class SiteAdminController extends Controller
 
         $data = [];
         foreach ($schema['fields'] as $field) {
-            $data[$field['key']] = $field['type'] === 'bool' ? $request->boolean($field['key']) : $request->input($field['key']);
+            $k = $field['key'];
+            $data[$k] = match ($field['type']) {
+                'image' => $this->saveImage($request, $k, $item?->data[$k] ?? null),
+                'bool' => $request->boolean($k),
+                default => $request->input($k),
+            };
         }
 
         $attrs = [
@@ -97,6 +96,11 @@ class SiteAdminController extends Controller
     {
         abort_if($item->type !== $type, 404);
         $item->delete();
+        foreach (SiteSchema::items()[$type]['fields'] ?? [] as $field) {
+            if ($field['type'] === 'image') {
+                $this->deleteImage($item->data[$field['key']] ?? null);
+            }
+        }
 
         return $this->index();
     }
@@ -129,6 +133,24 @@ class SiteAdminController extends Controller
         }
 
         return $rules;
+    }
+
+    /** Store a new upload, clear the image when "Remove" is ticked, otherwise keep the current one. */
+    private function saveImage(Request $request, string $key, ?string $current): ?string
+    {
+        if ($request->hasFile($key)) {
+            $path = $request->file($key)->store('site', 'public');
+            $this->deleteImage($current);
+
+            return $path;
+        }
+        if ($request->boolean($key.'_remove')) {
+            $this->deleteImage($current);
+
+            return null;
+        }
+
+        return $current;
     }
 
     private function deleteImage(?string $path): void

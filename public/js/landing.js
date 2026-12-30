@@ -133,6 +133,28 @@
     t.style.setProperty('--mx', e.clientX - r.left + 'px'); t.style.setProperty('--my', e.clientY - r.top + 'px');
   }));
 
+  /* ---------- team: a portrait opens its message; the ring around it times the next one until someone chooses ---------- */
+  const team = $('.tm');
+  if (team) {
+    const tabs = [...team.querySelectorAll('.hx')], says = [...team.querySelectorAll('.say')];
+    if (!REDUCED) says.forEach(p => split(p.querySelector('blockquote'), false));
+    const show = n => tabs.forEach((t, i) => { t.setAttribute('aria-selected', i === n); t.tabIndex = i === n ? 0 : -1; says[i].classList.toggle('on', i === n); });
+    const choose = n => { team.classList.remove('auto'); show(n); };
+    show(0);
+    tabs.forEach((t, i) => t.addEventListener('click', () => choose(i)));
+    team.querySelector('.comb').addEventListener('keydown', e => {
+      const at = tabs.indexOf(document.activeElement), last = tabs.length - 1;
+      const to = {ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: last}[e.key];
+      if (to === undefined || at < 0) return;
+      e.preventDefault(); const n = (to + tabs.length) % tabs.length; choose(n); tabs[n].focus();
+    });
+    if (!REDUCED && tabs.length > 1) {
+      team.classList.add('auto', 'hold');
+      team.addEventListener('animationend', e => { if (e.animationName === 'turn') show((tabs.indexOf(e.target) + 1) % tabs.length); });
+      new IntersectionObserver(es => team.classList.toggle('hold', !es[es.length - 1].isIntersecting), {threshold: .35}).observe(team);
+    }
+  }
+
   /* ---------- newsletter ---------- */
   const nf = $('#newsForm');
   if (nf) nf.onsubmit = async e => {
