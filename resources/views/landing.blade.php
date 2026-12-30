@@ -20,7 +20,12 @@
     if (! $on('faq')) { unset($ldItems['faq']); }
     $ldProducts = $on('store') ? $products : [];
     $registerUrl = route('login').'?tab=register';
-    $brandMark = $s['logo_url'] ? '<img src="'.e($s['logo_url']).'" alt="'.e($s['brand_name']).'">' : '<i>'.e($s['brand_icon']).'</i>';
+    $brandMark = $s['logo_url'] ? '<img src="'.e($s['logo_url']).'" alt="'.e($s['brand_name']).'" data-icon="'.e($s['brand_icon']).'">' : '<i>'.e($s['brand_icon']).'</i>';
+    $lock = SiteSchema::LOCK_ICON;
+    // the highlighted headline word can rotate, but only when the word list belongs to this headline
+    $words = array_values(array_filter(array_map('trim', explode(',', $s['hero_words'] ?? ''))));
+    preg_match('/\*(.+?)\*/u', $s['hero_title'], $marked);
+    $rotates = count($words) > 1 && mb_strtolower($words[0]) === mb_strtolower($marked[1] ?? '');
     $columns = collect($it['footer_link'] ?? [])->groupBy('column');
     $socials = ['Facebook' => 'social_facebook', 'Instagram' => 'social_instagram', 'X' => 'social_x', 'LinkedIn' => 'social_linkedin', 'YouTube' => 'social_youtube', 'TikTok' => 'social_tiktok'];
     $testis = collect($it['testimonial'] ?? []);
@@ -61,7 +66,8 @@
 <script type="application/ld+json">{!! C::jsonLd(['s' => $s, 'items' => $ldItems, 'products' => $ldProducts]) !!}</script>
 
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="@v('css/app.css')">
 <link rel="stylesheet" href="@v('css/landing.css')">
 </head>
@@ -70,13 +76,13 @@
 <nav class="lp-nav" aria-label="Main">
   <div class="bar">
     <div class="nav-l">
-      <button type="button" class="theme-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="navList">☰</button>
+      <button type="button" class="theme-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="navList"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
       <a href="/" class="logo" aria-label="{{ $s['brand_name'] }} home">{!! $brandMark !!}@unless ($s['logo_url']) {{ $s['brand_name'] }}@endunless</a>
     </div>
     <ul id="navList">
       <li class="drawer-head">
         <a href="/" class="logo" aria-label="{{ $s['brand_name'] }} home">{!! $brandMark !!}@unless ($s['logo_url']) {{ $s['brand_name'] }}@endunless</a>
-        <button type="button" class="theme-btn" id="menuClose" aria-label="Close menu">✕</button>
+        <button type="button" class="theme-btn" id="menuClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </li>
       @if ($svOn)<li><a href="#services">Services</a></li>@endif
       @if ($on('process') && !empty($it['step']))<li><a href="#process">Process</a></li>@endif
@@ -85,16 +91,16 @@
       @if ($on('faq') && !empty($it['faq']))<li><a href="#faq">FAQ</a></li>@endif
       {{-- account links live in the mobile menu because the header buttons are hidden on phones --}}
       @auth
-        <li class="mob"><a href="{{ route('dashboard') }}">Dashboard →</a></li>
+        <li class="mob"><a href="{{ route('dashboard') }}">Dashboard</a></li>
       @else
         <li class="mob"><a href="{{ route('login') }}">Login</a></li>
         <li class="mob"><a href="{{ $registerUrl }}">Register</a></li>
       @endauth
     </ul>
     <div class="nav-r">
-      <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch to dark mode">🌙</button>
+      <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch to dark mode"></button>
       @auth
-        <a class="btn sm dark" href="{{ route('dashboard') }}">Dashboard →</a>
+        <a class="btn sm dark" href="{{ route('dashboard') }}">Dashboard</a>
       @else
         <a class="btn sm ghost" href="{{ route('login') }}">Login</a><a class="btn sm dark" href="{{ $registerUrl }}">Register</a>
       @endauth
@@ -107,47 +113,37 @@
 {{-- HERO --}}
 @if ($on('hero'))
 <section class="lp-hero">
-  <div class="wrap">
-    <div>
-      @if ($s['hero_chip'])<span class="chip rv">@if ($s['hero_badge'])<i>{{ $s['hero_badge'] }}</i>@endif {{ $s['hero_chip'] }}</span>@endif
-      <h1 class="rv" style="--d:.08s">{{ C::emph($s['hero_title'], '<span class="mark">', '</span>') }}</h1>
-      <p class="lead rv" style="--d:.16s">{{ $s['hero_lead'] }}</p>
-      <div class="cta-row rv" style="--d:.24s">
-        <a class="btn lg" href="{{ $member ? route('dashboard') : $registerUrl }}">{{ $s['hero_cta1'] }}</a>
-        @if ($svOn)<a class="btn lg ghost" href="#services">{{ $s['hero_cta2'] }}</a>@endif
-      </div>
-      @if ($s['hero_proof'])
-      <div class="proof rv" style="--d:.32s">
-        <div class="avs" aria-hidden="true"><span style="background:#ffd36b">A</span><span style="background:#f5a300">M</span><span style="background:#fff1cc">R</span><span style="background:#e2b44a">S</span></div>
-        <div><span class="stars" aria-label="5 stars">★★★★★</span><br>{{ $s['hero_proof'] }}</div>
-      </div>
-      @endif
+  <div class="wrap hero-copy">
+    @if ($s['hero_chip'])<span class="chip rv">@if ($s['hero_badge'])<i>{{ $s['hero_badge'] }}</i>@endif {{ $s['hero_chip'] }}</span>@endif
+    <h1 @if ($rotates) data-words="{{ json_encode($words) }}" aria-label="{{ C::plain($s['hero_title']) }}" @endif>{{ C::emph($s['hero_title'], '<span class="mark">', '</span>') }}</h1>
+    <p class="lead rv" style="--d:.35s">{{ $s['hero_lead'] }}</p>
+    <div class="cta-row rv" style="--d:.45s">
+      <a class="btn lg" href="{{ $member ? route('dashboard') : $registerUrl }}">{{ $s['hero_cta1'] }}</a>
+      @if ($svOn)<a class="btn lg ghost" href="#services">{{ $s['hero_cta2'] }}</a>@endif
     </div>
-
-    <div class="stage rv" style="--d:.2s" aria-hidden="true">
-      <div class="hexbg"></div><div class="hexbg two"></div>
-      <div class="float-chip a"><span class="dot">{{ $s['hero_chip_a_icon'] }}</span><div><b>{{ $s['hero_chip_a_value'] }}</b>{{ $s['hero_chip_a_label'] }}</div></div>
-      <div class="float-chip b"><span class="dot">{{ $s['hero_chip_b_icon'] }}</span><div><b>{{ $s['hero_chip_b_value'] }}</b>{{ $s['hero_chip_b_label'] }}</div></div>
-      <div class="board">
-        <div class="logoq"><b>{{ mb_strtoupper(mb_substr($s['brand_name'], 0, 1)) }}</b><span>{{ $s['hero_board_title'] }}</span></div>
-        <div class="type">Aa<small>{{ $s['hero_board_font'] }}</small></div>
-        <div class="sw"><span style="background:{{ $s['theme_color'] }}"></span><span style="background:#17130c"></span><span style="background:#fff1cc"></span><span style="background:#c98300"></span></div>
-        <small style="color:var(--muted)">{{ $s['hero_board_voice'] }}</small>
+    @if ($s['hero_proof'])<p class="proof rv" style="--d:.55s">{{ $s['hero_proof'] }}</p>@endif
+  </div>
+  <canvas class="lattice" data-lattice="right" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="dock rv" style="--d:.7s">
+      <div class="fig"><b>{{ $s['hero_chip_a_value'] }}</b><span class="lab"><em aria-hidden="true">{{ $s['hero_chip_a_icon'] }}</em>{{ $s['hero_chip_a_label'] }}</span></div>
+      <div class="fig"><b>{{ $s['hero_chip_b_value'] }}</b><span class="lab"><em aria-hidden="true">{{ $s['hero_chip_b_icon'] }}</em>{{ $s['hero_chip_b_label'] }}</span></div>
+      <div>
+        <b>{{ $s['hero_board_title'] }}</b>
+        <div class="sw" aria-hidden="true"><span style="background:{{ $s['theme_color'] }}"></span><span style="background:#0e1216"></span><span style="background:#d9dee2"></span><span style="background:#8a5a00"></span></div>
+        <small>{{ $s['hero_board_font'] }}</small><small>{{ $s['hero_board_voice'] }}</small>
       </div>
       @if ($first)
-      <div class="prodcard">
-        <div class="img">@if ($first['image_url'])<img src="{{ $first['image_url'] }}" alt="" width="200" height="96" style="width:100%;height:100%;object-fit:cover;border-radius:14px">@else 🛍️ @endif</div>
-        <b>{{ $first['name'] }}</b>
-        <small>{{ $member ? 'In catalog' : 'Members only pricing' }}</small>
-        <div class="row">
-          @if ($member)<b>{{ $sym }}{{ number_format($first['price'], 2) }}</b>@else<b class="lk">{{ $sym }}{{ $first['locked_price'] }}</b>@endif
-          <i>{{ $member ? 'Select' : '🔒 Unlock' }}</i>
+      <div class="prodline">
+        <div class="img" aria-hidden="true">@if ($first['image_url'])<img src="{{ $first['image_url'] }}" alt="" data-name="{{ $first['name'] }}" width="64" height="72">@else<span class="ph" aria-hidden="true"><b>{{ mb_strtoupper(mb_substr($first['name'], 0, 1)) }}</b></span>@endif</div>
+        <div>
+          <b>{{ $first['name'] }}</b>
+          @if ($member)<small>{{ $sym }}{{ number_format($first['price'], 2) }}, in catalog</small>@else<small>Members only pricing</small>@endif
         </div>
       </div>
       @endif
     </div>
   </div>
-
 </section>
 @else
 <div class="hspace"></div>
@@ -157,7 +153,7 @@
 @if ($on('industries') && !empty($it['industry']))
 <div class="marq" aria-hidden="true">
   <div class="tr">
-    @foreach (range(1, 2) as $_)
+    @foreach (range(1, 4) as $_)
       @foreach ($it['industry'] as $row)<span>{{ $row['name'] }}</span>@endforeach
     @endforeach
   </div>
@@ -190,7 +186,6 @@
           $tags = array_filter(array_map('trim', explode(',', $sv['tags'] ?? '')));
         @endphp
         <article class="tile {{ $cls }} {{ $w }} rv" style="--d:{{ ($i % 3) * .08 }}s">
-          <span class="num">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
           <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">{!! SiteSchema::ICONS[$sv['icon'] ?? 'star'] ?? SiteSchema::ICONS['star'] !!}</svg></div>
           <h3>{{ $sv['title'] }}</h3>
           <p>{{ $sv['description'] }}</p>
@@ -206,12 +201,15 @@
 @if ($on('process') && !empty($it['step']))
 <section class="pr" id="process">
   <div class="wrap">
-    <span class="eyebrow">{{ $s['process_eyebrow'] }}</span>
-    <h2 class="h2">{{ C::emph($s['process_title']) }}</h2>
-    <p class="sub">{{ $s['process_sub'] }}</p>
+    <div class="pr-head">
+      <span class="eyebrow">{{ $s['process_eyebrow'] }}</span>
+      <h2 class="h2">{{ C::emph($s['process_title']) }}</h2>
+      <p class="sub">{{ $s['process_sub'] }}</p>
+      <div class="roll" aria-hidden="true"><div class="reel">@foreach ($it['step'] as $i => $st)<span>{{ $i + 1 }}</span>@endforeach</div></div>
+    </div>
     <div class="tl">
-      @foreach ($it['step'] as $i => $st)
-        <div class="st2 rv" style="--d:{{ $i * .1 }}s"><div class="n">{{ $i + 1 }}</div><h3>{{ $st['title'] }}</h3><p>{{ $st['description'] }}</p>@if (!empty($st['timing']))<small>{{ $st['timing'] }}</small>@endif</div>
+      @foreach ($it['step'] as $st)
+        <div class="st2"><h3>{{ $st['title'] }}</h3><p>{{ $st['description'] }}</p>@if (!empty($st['timing']))<small>{{ $st['timing'] }}</small>@endif</div>
       @endforeach
     </div>
   </div>
@@ -227,35 +225,30 @@
         <span class="eyebrow">{{ $s['store_eyebrow'] }}</span>
         <h2 class="h2" style="margin-bottom:0">{{ C::emph($s['store_title']) }}</h2>
       </div>
-      <a class="btn dark" href="{{ $member ? route('dashboard') : $registerUrl }}">{{ $member ? 'Open my dashboard →' : $s['store_button'] }}</a>
+      <a class="btn dark" href="{{ $member ? route('dashboard') : $registerUrl }}">{{ $member ? 'Open my dashboard' : $s['store_button'] }}</a>
     </div>
 
     @unless ($member)
-      <div class="gate rv"><span class="lockico" aria-hidden="true">🔒</span><div><b>Prices and details are for members only.</b><br><span>Create a free account to unlock full product details, select products and send purchase requests.</span></div><a class="btn sm" href="{{ $registerUrl }}">Register free</a></div>
+      <div class="gate rv">{!! $lock !!}<div><b>Prices and details are for members only.</b><br><span>Create a free account to unlock full product details, select products and send purchase requests.</span></div><a class="btn" href="{{ $registerUrl }}">Register free</a></div>
     @endunless
 
-    <div class="shop">
-      @forelse ($products as $i => $p)
-        <article class="pc rv" style="--d:{{ $i * .08 }}s" @if ($member) data-id="{{ $p['id'] }}" data-qty="{{ $selected[$p['id']] ?? 0 }}" @endif>
-          <div class="im">
-            @if ($p['image_url'])<img src="{{ $p['image_url'] }}" alt="{{ $p['name'] }}" loading="lazy" decoding="async" width="400" height="400">@else{{ mb_strtoupper(mb_substr($p['name'], 0, 1)) }}@endif
-            @unless ($member)<span class="lockbadge">🔒 Members only</span>@endunless
-          </div>
-          <div class="bd">
-            <h3>{{ $p['name'] }}</h3>
-            @if ($member)
-              <p>{{ $p['description'] }}</p>
-              <div class="ft"><b>{{ $sym }}{{ number_format($p['price'], 2) }}</b><span class="pick"></span></div>
-            @else
-              <p class="lk" aria-hidden="true">{{ $p['locked_desc'] }}</p>
-              <div class="ft"><b class="lk" aria-hidden="true">{{ $sym }}{{ $p['locked_price'] }}</b><a href="{{ $registerUrl }}">Unlock →</a></div>
-            @endunless
-          </div>
-        </article>
-      @empty
-        <p class="sub">Our catalog is being stocked — check back soon.</p>
-      @endforelse
-    </div>
+    @if ($products)
+      <form class="finder" id="finder" role="search">
+        <input type="search" name="q" placeholder="Search products" aria-label="Search products" maxlength="100" autocomplete="off">
+        <select name="sort" aria-label="Sort products">
+          <option value="newest">Newest first</option>
+          <option value="name">Name A–Z</option>
+          @if ($member)<option value="price_asc">Price, low to high</option><option value="price_desc">Price, high to low</option>@endif
+        </select>
+        <span class="found" id="found" role="status">{{ $productTotal }} {{ Str::plural('product', $productTotal) }}</span>
+      </form>
+      <div class="shop" id="shop">
+        @include('product-cards', ['products' => $products, 'member' => $member, 'selected' => $selected ?? [], 'sym' => $sym, 'lock' => $lock, 'registerUrl' => $registerUrl])
+      </div>
+      <div class="more-row"><button type="button" class="btn ghost lg" id="more" @if ($productTotal <= count($products)) hidden @endif>Show more products</button></div>
+    @else
+      <p class="sub">Our catalog is being stocked — check back soon.</p>
+    @endif
   </div>
 </section>
 @endif
@@ -267,8 +260,8 @@
     <span class="eyebrow">{{ $s['work_eyebrow'] }}</span>
     <h2 class="h2">{{ C::emph($s['work_title']) }}</h2>
     <div class="cases">
-      @foreach ($it['case'] as $i => $c)
-        <article class="case rv" style="--d:{{ ($i % 3) * .1 }}s"><div><small>{{ $c['category'] }}</small><h3>{{ $c['title'] }}</h3><p>{{ $c['description'] }}</p></div><div class="big">{{ $c['metric'] }}<span>{{ $c['metric_label'] }}</span></div></article>
+      @foreach ($it['case'] as $c)
+        <article class="case rv"><div><small>{{ $c['category'] }}</small><h3>{{ $c['title'] }}</h3><p>{{ $c['description'] }}</p></div><div class="big">{{ $c['metric'] }}<span>{{ $c['metric_label'] }}</span></div></article>
       @endforeach
     </div>
   </div>
@@ -282,12 +275,12 @@
     <span class="eyebrow">{{ $s['testimonials_eyebrow'] }}</span>
     <h2 class="h2">{{ C::emph($s['testimonials_title']) }}</h2>
     <div class="tgrid">
-      <figure class="big-q rv">
+      <figure class="big-q">
         <blockquote>{{ $featured['quote'] }}</blockquote>
-        <figcaption class="who2"><i>{{ mb_strtoupper(mb_substr($featured['name'], 0, 1)) }}</i><div><b>{{ $featured['name'] }}</b>@if (!empty($featured['role']))<small>{{ $featured['role'] }}</small>@endif</div></figcaption>
+        <figcaption class="who2"><i aria-hidden="true">{{ mb_strtoupper(mb_substr($featured['name'], 0, 1)) }}</i><div><b>{{ $featured['name'] }}</b>@if (!empty($featured['role']))<small>{{ $featured['role'] }}</small>@endif</div></figcaption>
       </figure>
       @foreach ($others as $i => $t)
-        <figure class="sm-q rv" style="--d:{{ ($i + 1) * .1 }}s"><span class="stars" aria-hidden="true">★★★★★</span><p>{{ $t['quote'] }}</p><div class="who2"><i>{{ mb_strtoupper(mb_substr($t['name'], 0, 1)) }}</i><div><b>{{ $t['name'] }}</b>@if (!empty($t['role']))<small>{{ $t['role'] }}</small>@endif</div></div></figure>
+        <figure class="sm-q rv" style="--d:{{ ($i % 2) * .1 }}s"><blockquote><p>{{ $t['quote'] }}</p></blockquote><figcaption class="who2"><i aria-hidden="true">{{ mb_strtoupper(mb_substr($t['name'], 0, 1)) }}</i><div><b>{{ $t['name'] }}</b>@if (!empty($t['role']))<small>{{ $t['role'] }}</small>@endif</div></figcaption></figure>
       @endforeach
     </div>
   </div>
@@ -305,7 +298,7 @@
     </div>
     <div class="rv">
       @foreach ($it['faq'] as $i => $q)
-        <details @if ($i === 0) open @endif><summary>{{ $q['question'] }}</summary><p>{{ $q['answer'] }}</p></details>
+        <details name="faq" @if ($i === 0) open @endif><summary>{{ $q['question'] }}</summary><p>{{ $q['answer'] }}</p></details>
       @endforeach
     </div>
   </div>
@@ -315,13 +308,14 @@
 {{-- CTA --}}
 @if ($on('cta'))
 <section class="fin">
+  <canvas class="lattice" data-lattice="right" aria-hidden="true"></canvas>
   <div class="wrap">
-    <div class="box rv">
+    <div class="box">
       <h2>{{ C::emph($s['cta_title']) }}</h2>
-      <p>{{ $s['cta_text'] }}</p>
-      <div class="cta-row" style="justify-content:center">
-        <a class="btn dark lg" href="{{ $member ? route('dashboard') : $registerUrl }}">{{ $s['cta_btn1'] }}</a>
-        @if ($svOn)<a class="btn lg ghost" style="border-color:#1c1200" href="#services">{{ $s['cta_btn2'] }}</a>@endif
+      <p class="rv" style="--d:.2s">{{ $s['cta_text'] }}</p>
+      <div class="cta-row rv" style="--d:.3s">
+        <a class="btn lg" href="{{ $member ? route('dashboard') : $registerUrl }}">{{ $s['cta_btn1'] }}</a>
+        @if ($svOn)<a class="btn lg ghost" href="#services">{{ $s['cta_btn2'] }}</a>@endif
       </div>
     </div>
   </div>
@@ -348,13 +342,13 @@
         <a href="/" class="logo">{!! $brandMark !!} {{ $s['brand_name'] }}</a>
         <p class="about">{{ $s['footer_about'] }}</p>
         <address>
-          @if ($s['email'])<a href="mailto:{{ $s['email'] }}">✉ {{ $s['email'] }}</a>@endif
-          @if ($s['phone'])<a href="tel:{{ preg_replace('/[^\d+]/', '', $s['phone']) }}">☎ {{ $s['phone'] }}</a>@endif
-          @if ($s['address'])<span>📍 {{ $s['address'] }}</span>@endif
+          @if ($s['email'])<a href="mailto:{{ $s['email'] }}">{{ $s['email'] }}</a>@endif
+          @if ($s['phone'])<a href="tel:{{ preg_replace('/[^\d+]/', '', $s['phone']) }}">{{ $s['phone'] }}</a>@endif
+          @if ($s['address'])<span>{{ $s['address'] }}</span>@endif
         </address>
         <div class="soc">
           @foreach ($socials as $label => $key)
-            @if ($s[$key])<a href="{{ $safeUrl($s[$key]) }}" target="_blank" rel="noopener noreferrer me" aria-label="{{ $label }}">{{ $label }}</a>@endif
+            @if ($s[$key])<a href="{{ $safeUrl($s[$key]) }}" target="_blank" rel="noopener noreferrer me">{{ $label }}</a>@endif
           @endforeach
         </div>
       </div>
@@ -366,77 +360,15 @@
     <div class="bt">
       <span>© {{ date('Y') }} {{ $s['brand_name'] }}. {{ $s['footer_copyright'] }}</span>
       <span>{{ $s['tagline'] }}</span>
-      <a href="#top" class="totop" aria-label="Back to top">↑ Top</a>
+      <a href="#top" class="totop">Back to top</a>
     </div>
   </div>
 </footer>
 
 <script src="@v('js/theme.js')" defer></script>
-<script>
-// mobile menu
-const nav = document.querySelector('.lp-nav'), mb = document.getElementById('menuBtn');
-// left drawer on tablet/phone: hamburger opens it; ✕, the dark overlay, a link tap or Esc closes it
-const setMenu = open => {
-  nav.classList.toggle('open', open);
-  mb.setAttribute('aria-expanded', open);
-  document.body.style.overflow = open ? 'hidden' : '';
-  if (open) document.getElementById('menuClose').focus({preventScroll: true}); else if (document.activeElement && nav.contains(document.activeElement)) mb.focus({preventScroll: true});
-};
-mb.onclick = () => setMenu(!nav.classList.contains('open'));
-document.getElementById('menuClose').onclick = () => setMenu(false);
-document.getElementById('navOverlay').onclick = () => setMenu(false);
-document.querySelectorAll('#navList a').forEach(a => a.addEventListener('click', () => setMenu(false)));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
-matchMedia('(min-width:961px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
-
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
-document.querySelectorAll('.rv').forEach(el => io.observe(el));
-
-const co = new IntersectionObserver(es => es.forEach(e => {
-  if (!e.isIntersecting) return; co.unobserve(e.target);
-  const el = e.target, end = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0), suf = el.dataset.suffix || '', t0 = performance.now();
-  const tick = t => { const p = Math.min(1, (t - t0) / 1400); el.textContent = (end * (1 - Math.pow(1 - p, 3))).toFixed(dec) + suf; if (p < 1) requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
-}), {threshold: .6});
-document.querySelectorAll('[data-count]').forEach(el => co.observe(el));
-
-const nf = document.getElementById('newsForm');
-if (nf) nf.onsubmit = async e => {
-  e.preventDefault();
-  const msg = document.getElementById('newsMsg'), btn = nf.querySelector('button');
-  btn.disabled = true; msg.textContent = '';
-  try {
-    const res = await fetch('/subscribe', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content},
-      body: JSON.stringify({email: nf.email.value})});
-    const d = await res.json().catch(() => ({}));
-    msg.textContent = res.ok ? d.message : (d.errors ? Object.values(d.errors)[0][0] : (d.message || 'Please try again.'));
-    msg.className = 'msg ' + (res.ok ? 'ok' : 'bad');
-    if (res.ok) nf.email.value = '';
-  } finally { btn.disabled = false; }
-};
-</script>
-@if ($member)
-<script>
-// signed-in members can select products straight from the landing page
-const tok = document.querySelector('meta[name=csrf-token]').content;
-const pick = card => card.querySelector('.pick');
-function paint(card) {
-  const q = +card.dataset.qty;
-  pick(card).innerHTML = q
-    ? `<span class="qty"><button data-d="-1" aria-label="Remove one">−</button><span>${q}</span><button data-d="1" aria-label="Add one">+</button></span>`
-    : `<button class="btn sm" data-d="1">Select</button>`;
-  card.classList.toggle('sel', q > 0);
-}
-async function setQty(card, q) {
-  const res = await fetch('/shop/selections/' + card.dataset.id, {method: 'PUT', headers: {'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': tok}, body: JSON.stringify({quantity: q})});
-  if (!res.ok) return;
-  card.dataset.qty = q; paint(card);
-}
-document.querySelectorAll('.pc[data-id]').forEach(card => {
-  paint(card);
-  card.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) setQty(card, Math.max(0, +card.dataset.qty + +b.dataset.d)); });
-});
-</script>
-@endif
+<script src="@v('js/images.js')" defer></script>
+<script src="@v('js/lattice.js')" defer></script>
+{{-- without this script nothing would reveal the animated content, so drop the hidden start states if it fails --}}
+<script src="@v('js/landing.js')" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

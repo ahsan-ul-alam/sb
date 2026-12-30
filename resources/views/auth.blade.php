@@ -15,11 +15,12 @@
 </head>
 
 <body>
-  <button type="button" class="theme-btn auth-theme" data-theme-toggle aria-label="Switch to dark mode">🌙</button>
+  <button type="button" class="theme-btn auth-theme" data-theme-toggle aria-label="Switch to dark mode"></button>
   <div class="auth">
-    <div class="auth-box">
+    <div class="auth-art" aria-hidden="true"><canvas class="lattice" data-lattice="center"></canvas></div>
+    <main class="auth-main"><div class="auth-box">
       <a href="/" class="logo">@if ($brand['logo'])<img src="{{ $brand['logo'] }}"
-      alt="{{ $brand['name'] }}">@else<i>{{ $brand['icon'] }}</i> {{ $brand['name'] }}@endif</a>
+      alt="{{ $brand['name'] }}" data-icon="{{ $brand['icon'] }}">@else<i>{{ $brand['icon'] }}</i> {{ $brand['name'] }}@endif</a>
       <h1 id="title">Welcome back</h1>
       <p class="sub" id="sub">Sign in to browse products and send requests.</p>
       <div class="tabs"><button class="on" data-m="login">Login</button><button data-m="register">Register</button>
@@ -38,13 +39,20 @@
             type="password" autocomplete="new-password"></div>
         <button class="btn" style="width:100%;margin-top:22px" id="go">Login</button>
       </form>
-    </div>
+    </div></main>
   </div>
   <script src="@v('js/theme.js')" defer></script>
+  <script src="@v('js/images.js')" defer></script>
+  <script src="@v('js/lattice.js')" defer></script>
   <script>
     const $ = s => document.querySelector(s);
     let mode = 'login';
-    document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.onclick = e => {
+      // cross-fade between the two forms, except when the page itself opens the register tab
+      const swap = () => setMode(b);
+      if (e.isTrusted && document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches) document.startViewTransition(swap); else swap();
+    });
+    function setMode(b) {
       mode = b.dataset.m;
       document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
       const reg = mode === 'register';
@@ -53,7 +61,7 @@
       $('#title').textContent = reg ? 'Create your account' : 'Welcome back';
       $('#password').autocomplete = reg ? 'new-password' : 'current-password';
       document.querySelectorAll('.err').forEach(e => e.textContent = '');
-    });
+    }
     // /login?tab=register opens the registration form (used by "Register" links on the landing page)
     if (new URLSearchParams(location.search).get('tab') === 'register') document.querySelector('[data-m=register]').click();
     $('#form').onsubmit = async e => {

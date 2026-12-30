@@ -10,7 +10,7 @@ use Illuminate\Support\HtmlString;
 
 class SiteContent
 {
-    private const KEY = 'site.landing.v1';
+    private const KEY = 'site.landing.v2';
 
     public static function flush(): void
     {
@@ -33,25 +33,38 @@ class SiteContent
                 ->map(fn ($g) => $g->map(fn ($i) => $i->data)->values()->all())
                 ->all();
 
-            // Public payload: real price/description are never included for guests,
-            // only scrambled placeholders that the page renders blurred.
-            $products = Product::where('is_active', true)->latest()->take(max(1, (int) $s['store_count']))->get()
-                ->map(fn ($p) => [
-                    'id' => $p->id,
-                    'name' => $p->name,
-                    'image_url' => $p->image_url,
-                    'locked_price' => self::scramble(6),
-                    'locked_desc' => self::scramble(88),
-                ])->all();
+            $products = Product::where('is_active', true)->latest()->latest('id')->take(self::storeCount($s))->get()
+                ->map(fn ($p) => self::lockedProduct($p))->all();
 
-            return ['s' => $s, 'items' => $items, 'products' => $products];
+            return ['s' => $s, 'items' => $items, 'products' => $products, 'productTotal' => Product::where('is_active', true)->count()];
         });
+    }
+
+    /** Products per page in the landing store. */
+    public static function storeCount(array $s): int
+    {
+        return max(1, min(24, (int) $s['store_count']));
+    }
+
+    /**
+     * Public product payload: real price/description are never included for guests,
+     * only scrambled placeholders that the page renders blurred.
+     */
+    public static function lockedProduct(Product $p): array
+    {
+        return [
+            'id' => $p->id,
+            'name' => $p->name,
+            'image_url' => $p->image_url,
+            'locked_price' => self::scramble(6),
+            'locked_desc' => self::scramble(88),
+        ];
     }
 
     /** Full product details for signed-in members (cached separately). */
     public static function memberProducts(int $limit): array
     {
-        return Cache::rememberForever('site.products.full.'.$limit, fn () => Product::where('is_active', true)->latest()->take($limit)->get()->toArray());
+        return Cache::rememberForever('site.products.full.'.$limit, fn () => Product::where('is_active', true)->latest()->latest('id')->take($limit)->get()->toArray());
     }
 
     /** Random-looking text of a given length, with spaces so it wraps like prose. */

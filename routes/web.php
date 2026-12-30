@@ -8,42 +8,15 @@ use App\Http\Controllers\PublicController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\SiteAdminController;
 use App\Http\Middleware\EnsureAdmin;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
-
-Route::get('/system-maintenance/{token}', function ($token) {
-
-    abort_unless(
-        hash_equals("ahsan", $token),
-        403
-    );
-
-    $commands = [
-        'optimize:clear',
-        'cache:clear',
-        'config:clear',
-        'route:clear',
-        'view:clear',
-        'storage:link',
-    ];
-
-    $results = [];
-
-    foreach ($commands as $command) {
-        try {
-            Artisan::call($command);
-
-            $results[$command] = Artisan::output();
-        } catch (\Throwable $e) {
-            $results[$command] = 'ERROR: ' . $e->getMessage();
-        }
-    }
-
-    return response()->json($results);
-
-});
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::get('/', [PublicController::class, 'home'])->name('home');
+Route::get('/catalog', [PublicController::class, 'catalog'])->middleware('throttle:60,1');
 Route::post('/subscribe', [PublicController::class, 'subscribe'])->middleware('throttle:6,1');
 Route::get('/sitemap.xml', [PublicController::class, 'sitemap']);
 Route::get('/robots.txt', [PublicController::class, 'robots']);
@@ -54,11 +27,11 @@ Route::get('/og-image.png', [PublicController::class, 'ogImage']);
 Route::match(['get', 'post'], '/maintenance/{task}', [MaintenanceController::class, 'run'])
     ->middleware('throttle:10,1')
     ->withoutMiddleware([
-        \Illuminate\Cookie\Middleware\EncryptCookies::class,
-        \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-        \Illuminate\Session\Middleware\StartSession::class,
-        \Illuminate\View\Middleware\ShareErrorsFromSession::class,
-        \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
+        EncryptCookies::class,
+        AddQueuedCookiesToResponse::class,
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        PreventRequestForgery::class,
     ]);
 
 Route::middleware('guest')->group(function () {

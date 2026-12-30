@@ -22,6 +22,9 @@ class SiteSchema
         'globe' => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>',
     ];
 
+    /** Padlock shown on members-only products. */
+    public const LOCK_ICON = '<svg class="lk-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
+
     private static function f(string $key, string $label, string $type = 'text', mixed $default = '', array $extra = []): array
     {
         return ['key' => $key, 'label' => $label, 'type' => $type, 'default' => $default] + $extra;
@@ -84,6 +87,7 @@ class SiteSchema
                 $f('hero_badge', 'Top chip — badge', 'text', 'NEW'),
                 $f('hero_chip', 'Top chip — text', 'text', 'Brand + product store, under one roof'),
                 $f('hero_title', 'Headline', 'text', 'We turn businesses into *brands* that sell.'),
+                $f('hero_words', 'Rotating words, comma separated (start with the highlighted word; leave empty to turn off)', 'text', 'brands, stores, websites, campaigns'),
                 $f('hero_lead', 'Lead paragraph', 'textarea', 'Sellbees is a business-brand building agency. Strategy, identity, websites and marketing — plus a product catalog you can order from in a few clicks.'),
                 $f('hero_cta1', 'Primary button label', 'text', 'Browse products →'),
                 $f('hero_cta2', 'Secondary button label', 'text', 'Explore services'),
@@ -95,7 +99,7 @@ class SiteSchema
                 $f('hero_chip_b_value', 'Floating chip B — value', 'text', '240+'),
                 $f('hero_chip_b_label', 'Floating chip B — label', 'text', 'brands launched'),
                 $f('hero_board_title', 'Brand-board title', 'text', 'Brand board'),
-                $f('hero_board_font', 'Brand-board font note', 'text', 'Display · Inter Bold'),
+                $f('hero_board_font', 'Brand-board font note', 'text', 'Display · Archivo'),
                 $f('hero_board_voice', 'Brand-board voice note', 'text', 'Voice: confident, warm, direct.'),
             ]],
             'sections' => ['label' => 'Section headings', 'hint' => 'Wrap a word in *asterisks* to highlight it.', 'fields' => [

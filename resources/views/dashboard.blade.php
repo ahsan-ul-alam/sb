@@ -13,12 +13,12 @@
 <body>
 <header class="app-top">
   <div class="wrap">
-    <a href="/" class="logo">@if ($brand['logo'])<img src="{{ $brand['logo'] }}" alt="{{ $brand['name'] }}">@else<i>{{ $brand['icon'] }}</i> {{ $brand['name'] }}@endif</a>
+    <a href="/" class="logo">@if ($brand['logo'])<img src="{{ $brand['logo'] }}" alt="{{ $brand['name'] }}" data-icon="{{ $brand['icon'] }}">@else<i>{{ $brand['icon'] }}</i> {{ $brand['name'] }}@endif</a>
     <div class="right">
       <span class="who">{{ auth()->user()->name }}</span>
       <span class="badge-role">{{ auth()->user()->role }}</span>
-      <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch to dark mode">🌙</button>
-      <button class="btn ghost sm bell" id="bell" aria-label="Notifications">🔔<b id="bellN" hidden>0</b></button>
+      <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch to dark mode"></button>
+      <button class="btn ghost sm bell" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21.5h4"/></svg><b id="bellN" hidden>0</b></button>
       <button class="btn ghost sm" id="logout">Logout</button>
     </div>
   </div>
@@ -35,6 +35,7 @@
 
 <script>window.APP = {role: @json(auth()->user()->role), name: @json(auth()->user()->name), currency: @json($brand['currency'])};</script>
 <script src="@v('js/theme.js')" defer></script>
+<script src="@v('js/images.js')"></script>
 <script src="@v('js/dashboard.js')"></script>
 </body>
 </html>

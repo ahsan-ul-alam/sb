@@ -30,7 +30,7 @@ function toast(title, kind = '', body = '') {
   setTimeout(() => t.remove(), 5000);
 }
 
-const thumb = p => p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}">` : esc((p.name || '?')[0].toUpperCase());
+const thumb = p => p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}">` : placeholderHtml(p.name);
 const statusPill = s => `<span class="st ${esc(s)}">${esc(s)}</span>`;
 const itemsHtml = items => items.map(i => `<div class="line"><span>${esc(i.product_name)} × ${i.quantity}</span><b>${money(i.price * i.quantity)}</b></div>`).join('');
 
@@ -55,8 +55,11 @@ function renderTabs() {
 }
 async function go(k) {
   current = k; renderTabs();
+  $('#view').classList.remove('enter');
   $('#view').innerHTML = '<div class="empty">Loading…</div>';
-  await views[k]();
+  // animate only the first paint of a tab, not later in-place refreshes
+  $('#view').classList.add('enter');
+  try { await views[k](); } finally { setTimeout(() => $('#view').classList.remove('enter'), 900); }
 }
 let pendingCount = 0;
 
@@ -184,7 +187,7 @@ async function adminProducts() {
   const list = await api('/admin/products');
   $('#view').innerHTML = `<div class="toolbar"><b>${list.length} product(s)</b><button class="btn" id="add">+ Add product</button></div>
     <div class="panel" style="overflow:auto"><table><thead><tr><th></th><th>Name</th><th>Price</th><th>Status</th><th></th></tr></thead><tbody>
-    ${list.map(p => `<tr><td><div class="mt line" style="padding:0;border:0;width:44px"><div class="mt">${thumb(p)}</div></div></td><td>${esc(p.name)}</td><td>${money(p.price)}</td><td>${p.is_active ? statusPill('approved').replace('approved', 'active') : statusPill('cancelled').replace('cancelled', 'hidden')}</td>
+    ${list.map(p => `<tr><td><div class="mt line" style="padding:0;border:0;width:44px"><div class="mt">${thumb(p)}</div></div></td><td>${esc(p.name)}</td><td>${money(p.price)}</td><td>${p.is_active ? '<span class="st approved">active</span>' : '<span class="st cancelled">hidden</span>'}</td>
     <td style="white-space:nowrap"><button class="btn ghost sm" data-edit="${p.id}">Edit</button> <button class="btn danger sm" data-del="${p.id}">Delete</button></td></tr>`).join('')}
     </tbody></table></div>`;
   $('#add').onclick = () => productForm();
@@ -314,7 +317,7 @@ views.maintenance = function () {
   ];
   $('#view').innerHTML = `<div class="panel"><h2>Maintenance</h2><p style="color:var(--muted)">Run server tasks without SSH. Each task stops on the first error.</p>
     <div class="pgrid" style="margin-top:14px">${tasks.map(([k, l, d]) => `<div class="panel" style="margin:0"><b>${l}</b><p style="color:var(--muted);font-size:.88rem;margin:4px 0 12px">${d}</p><button class="btn ${k === 'artisan' ? '' : 'ghost'} sm" data-t="${k}">Run</button></div>`).join('')}</div>
-    <pre id="mout" style="display:none;margin-top:16px;background:var(--dark);color:#e8dfc8;padding:16px;border-radius:12px;max-height:380px;overflow:auto;white-space:pre-wrap;font-size:.82rem"></pre></div>`;
+    <pre id="mout" style="display:none;margin-top:16px;background:var(--dark);color:#dfe5e9;padding:16px;border-radius:12px;max-height:380px;overflow:auto;white-space:pre-wrap;font-size:.82rem"></pre></div>`;
   $('#view').querySelectorAll('[data-t]').forEach(b => b.onclick = async () => {
     if (b.dataset.t === 'composer' || b.dataset.t === 'all') if (!confirm('This replaces files in /vendor and may take a few minutes. Continue?')) return;
     const out = $('#mout'); out.style.display = 'block'; out.textContent = 'Running…';

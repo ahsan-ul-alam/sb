@@ -19,6 +19,11 @@ class MaintenanceTest extends TestCase
         $this->post('/maintenance/cache')->assertForbidden();
     }
 
+    public function test_old_hardcoded_maintenance_url_is_gone(): void
+    {
+        $this->get('/system-maintenance/ahsan')->assertNotFound();
+    }
+
     public function test_disabled_token_never_matches(): void
     {
         config(['maintenance.token' => '']);
