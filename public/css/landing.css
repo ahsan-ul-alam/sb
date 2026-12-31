@@ -6,7 +6,7 @@ body.lp{overflow-x:hidden;overflow-x:clip}
 .lp .wrap{max-width:1320px;padding:0 32px}
 .lp section{position:relative}
 section[id]{scroll-margin-top:var(--nav)}
-.sv,.sh,.wk,.tm,.ts,.fq{padding:140px 0}
+.sv,.sh,.wk,.tm,.ts,.fq,.ex,.jn{padding:140px 0}
 .eyebrow{display:block;font-weight:500;color:var(--muted)}
 .h2{font-size:clamp(2rem,4.4vw,3.9rem);font-weight:600;line-height:1.06;letter-spacing:-.028em;word-spacing:.05em;margin:14px 0 20px;max-width:16em;text-wrap:balance}
 .sub{color:var(--muted);font-size:1.12rem;max-width:34em}
@@ -27,7 +27,7 @@ section[id]{scroll-margin-top:var(--nav)}
 .lp-hero h1.split:not(.in) .mark{background-size:0 88%;color:var(--ink)}
 
 /* the highlighted headline word rolls through the word list */
-.lp-hero h1[data-words]{text-wrap:wrap;max-width:12em}
+.lp-hero h1[data-words]{text-wrap:wrap;max-width:8.6em}
 .lp-hero h1[data-words] .mark .w{white-space:nowrap;transition:width .6s var(--ease)}
 /* dark and honey sections open to full width as they scroll in */
 @supports(animation-timeline:view()){
@@ -53,8 +53,8 @@ section[id]{scroll-margin-top:var(--nav)}
 
 /* ---------- hero ---------- */
 .lp-hero{min-height:100vh;min-height:100svh;padding:calc(var(--nav) + 32px) 0 32px;display:flex;flex-direction:column;overflow:hidden}
-.lattice{--lat-bg:#f1f3f4;--lat-cell:#ffffff;--lat-hot:#f5a300;display:block}
-[data-theme="dark"] .lattice{--lat-bg:#0b0e11;--lat-cell:#242d34;--lat-hot:#ffb01f}
+.lattice{--lat-bg:#f1f3f4;--lat-cell:#ffffff;--lat-hot:#f5a300;--lat-ink:#353535;display:block}
+[data-theme="dark"] .lattice{--lat-bg:#0b0e11;--lat-cell:#242d34;--lat-hot:#ffb01f;--lat-ink:#e6eaed}
 .lattice.flat{background:var(--hexgrid);opacity:.35}
 .lp-hero .lattice{position:absolute;inset:0;width:100%;height:100%}
 .lp-hero .wrap{position:relative;z-index:1;width:100%;pointer-events:none}
@@ -62,7 +62,7 @@ section[id]{scroll-margin-top:var(--nav)}
 .hero-copy{margin:auto!important;padding:24px 0 56px}
 .chip{display:inline-flex;align-items:center;gap:10px;font-weight:500;font-size:.95rem}
 .chip i{background:var(--ink);color:var(--bg);border-radius:4px;padding:2px 8px;font-style:normal;font-size:.76rem;font-weight:600}
-.lp-hero h1{font-size:clamp(2.7rem,6.3vw,6.1rem);font-weight:600;font-stretch:112%;letter-spacing:-.045em;line-height:1;margin:22px 0 28px;max-width:9.6em;text-wrap:balance}
+.lp-hero h1{font-size:clamp(2.7rem,6.3vw,6.1rem);font-weight:600;font-stretch:112%;letter-spacing:-.045em;line-height:1;margin:22px 0 28px;max-width:8.6em;text-wrap:balance}
 .lp-hero .lead{font-size:1.2rem;color:var(--muted);max-width:25em;margin-bottom:34px}
 .proof{margin-top:26px;color:var(--muted);font-size:.95rem}
 
@@ -201,7 +201,7 @@ section[id]{scroll-margin-top:var(--nav)}
 
 /* ---------- team: portraits form a honeycomb (rows of 3 and 2), the chosen one speaks ---------- */
 .tm{padding-top:0}
-#team{scroll-margin-top:calc(var(--nav) + 48px)}
+#people{scroll-margin-top:calc(var(--nav) + 48px)}
 .tm .wrap{display:grid;grid-template:"head comb" auto "says comb" 1fr/1.05fr .95fr;gap:48px 80px}
 .tm-head{grid-area:head}
 .comb{grid-area:comb;align-self:center;display:grid;grid-template-columns:repeat(6,1fr);column-gap:10px;padding-bottom:9%}
@@ -235,6 +235,25 @@ section[id]{scroll-margin-top:var(--nav)}
 .say b{font-weight:600}
 .say figcaption span{color:var(--muted)}
 .say a{margin-left:auto;font-weight:600;background:linear-gradient(var(--brand),var(--brand)) no-repeat 0 100%/100% 2px;padding-bottom:2px}
+
+/* ---------- team page: top, executive messages, work with us ---------- */
+.lp-hero.sub-hero{min-height:74vh;min-height:74svh}
+.sub-hero h1{max-width:8em}
+.sub-hero .lattice{-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.exec{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:88px;align-items:center;margin-top:88px}
+.exec:nth-of-type(even){grid-template-columns:1fr minmax(0,340px)}
+.exec:nth-of-type(even) .face{order:1}
+.face{position:relative;aspect-ratio:.866}
+.face::before{content:"";position:absolute;inset:0;background:var(--brand);clip-path:var(--hexclip)}
+.face .img{position:absolute;inset:8px;clip-path:var(--hexclip);background:var(--tint)}
+.face img{width:100%;height:100%;object-fit:cover}
+.exec blockquote{font-size:clamp(1.5rem,2.7vw,2.5rem);font-weight:500;letter-spacing:-.024em;line-height:1.24;margin-bottom:32px;overflow-wrap:anywhere}
+.exec figcaption{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding-top:20px;border-top:1px solid var(--line2);font-size:1.08rem}
+.exec b{font-weight:600}
+.exec figcaption span{color:var(--muted)}
+.exec a{margin-left:auto;font-weight:600;background:linear-gradient(var(--brand),var(--brand)) no-repeat 0 100%/100% 2px;padding-bottom:2px}
+.jn{background:var(--tint)}
+.jn .tile .btn{align-self:flex-start;margin-top:24px}
 
 /* ---------- testimonials ---------- */
 .ts{background:var(--tint)}
@@ -311,7 +330,13 @@ details p{color:var(--muted);padding-bottom:26px;max-width:38em}
 @media(max-width:960px){
   .lp .wrap,.lp-nav .bar{padding-inline:24px}
   .marq{width:calc(100% - 48px)}
-  .sv,.sh,.wk,.tm,.ts,.fq,.pr{padding-block:96px}
+  .sv,.sh,.wk,.tm,.ts,.fq,.ex,.jn,.pr{padding-block:96px}
+  .lp-hero.sub-hero{min-height:0}
+  .sub-hero .lattice{height:260px}
+  .exec,.exec:nth-of-type(even){grid-template-columns:200px 1fr;gap:40px;margin-top:64px}
+  .exec:nth-of-type(even) .face{order:0}
+  .jn .tile{grid-column:1/-1;min-height:0}
+  .jn .tile h3{margin-top:28px}
   .wk,.tm{padding-top:0}
   .tm .wrap{grid-template:"head" "comb" "says"/1fr;gap:36px}
   .comb{width:100%;max-width:560px;justify-self:center}
@@ -325,7 +350,7 @@ details p{color:var(--muted);padding-bottom:26px;max-width:38em}
   /* the lattice sits between the copy and the dock instead of behind them */
   .lp-hero{min-height:0}
   .hero-copy{padding-bottom:0}
-  .lp-hero .lattice{position:relative;height:360px;margin:-20px 0 -40px}
+  .lp-hero .lattice{position:relative;height:420px;margin:0 0 -28px}
 
   /* backdrop-filter would make the fixed drawer relative to the bar, so it is off here */
   .lp-nav.solid,.lp-nav.open{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -346,14 +371,17 @@ details p{color:var(--muted);padding-bottom:26px;max-width:38em}
   .lp .wrap,.lp-nav .bar{padding-inline:18px}
   .marq{width:calc(100% - 36px)}
   .lp-nav .nav-r>.btn{display:none}
-  .sv,.sh,.wk,.tm,.ts,.fq,.pr{padding-block:76px}
+  .sv,.sh,.wk,.tm,.ts,.fq,.ex,.jn,.pr{padding-block:76px}
+  .exec,.exec:nth-of-type(even){grid-template-columns:1fr;gap:28px}
+  .face{width:170px}
+  .sub-hero .lattice{height:210px}
   .wk,.tm{padding-top:0}
   .comb{column-gap:6px}
   .hx{margin-bottom:calc(-28.87% + 5px)}
   .hx .img{inset:3px}
   .hx .nm{font-size:.68rem;padding:2px 6px}
   .lp-hero .lead,.fin p{font-size:1.08rem}
-  .lp-hero .lattice{height:290px}
+  .lp-hero .lattice{height:300px}
   .cta-row .btn{flex:1 1 100%}
   .dock>div{padding:16px}
   .dock .fig b{font-size:1.6rem}

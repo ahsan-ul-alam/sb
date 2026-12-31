@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::get('/', [PublicController::class, 'home'])->name('home');
+Route::get('/team', [PublicController::class, 'team'])->name('team');
 Route::get('/catalog', [PublicController::class, 'catalog'])->middleware('throttle:60,1');
 Route::post('/subscribe', [PublicController::class, 'subscribe'])->middleware('throttle:6,1');
 Route::get('/sitemap.xml', [PublicController::class, 'sitemap']);

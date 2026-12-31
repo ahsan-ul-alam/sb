@@ -9,8 +9,6 @@
     $ogDesc = $s['og_description'] ?: $s['meta_description'];
     $ogImg = C::ogImage($s);
     $sym = $s['currency_symbol'];
-    $safeUrl = fn ($u) => preg_match('~^(https?://|/|#|mailto:|tel:)~i', (string) $u) ? $u : '#';
-    $favicon = $s['logo_url'] ?: 'data:image/svg+xml,'.rawurlencode("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='#f5a300'/><text x='50' y='68' font-size='56' text-anchor='middle'>{$s['brand_icon']}</text></svg>");
     $on = fn ($k) => (bool) ($s['show_'.$k] ?? true);
     $svOn = $on('services') && ! empty($it['service']);
     $first = $on('store') ? ($products[0] ?? null) : null;
@@ -20,14 +18,11 @@
     if (! $on('faq')) { unset($ldItems['faq']); }
     $ldProducts = $on('store') ? $products : [];
     $registerUrl = route('login').'?tab=register';
-    $brandMark = $s['logo_url'] ? '<img src="'.e($s['logo_url']).'" alt="'.e($s['brand_name']).'" data-icon="'.e($s['brand_icon']).'">' : '<i>'.e($s['brand_icon']).'</i>';
     $lock = SiteSchema::LOCK_ICON;
     // the highlighted headline word can rotate, but only when the word list belongs to this headline
     $words = array_values(array_filter(array_map('trim', explode(',', $s['hero_words'] ?? ''))));
     preg_match('/\*(.+?)\*/u', $s['hero_title'], $marked);
     $rotates = count($words) > 1 && mb_strtolower($words[0]) === mb_strtolower($marked[1] ?? '');
-    $columns = collect($it['footer_link'] ?? [])->groupBy('column');
-    $socials = ['Facebook' => 'social_facebook', 'Instagram' => 'social_instagram', 'X' => 'social_x', 'LinkedIn' => 'social_linkedin', 'YouTube' => 'social_youtube', 'TikTok' => 'social_tiktok'];
     $testis = collect($it['testimonial'] ?? []);
     $featured = $testis->firstWhere('featured', true) ?? $testis->first();
     $others = $testis->reject(fn ($t) => $t === $featured)->values();
@@ -41,12 +36,12 @@
 <meta name="description" content="{{ $s['meta_description'] }}">
 @if ($s['meta_keywords'])<meta name="keywords" content="{{ $s['meta_keywords'] }}">@endif
 <meta name="robots" content="{{ $s['robots'] }}, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-<link rel="canonical" href="{{ $safeUrl($s['canonical_url'] ?: $home) }}">
+<link rel="canonical" href="{{ C::safeUrl($s['canonical_url'] ?: $home) }}">
 <meta name="theme-color" content="{{ $s['theme_color'] }}">
 @if ($s['google_verification'])<meta name="google-site-verification" content="{{ $s['google_verification'] }}">@endif
 @if ($s['bing_verification'])<meta name="msvalidate.01" content="{{ $s['bing_verification'] }}">@endif
 <meta name="author" content="{{ $s['brand_name'] }}">
-<link rel="icon" href="{{ $favicon }}">
+<link rel="icon" href="{{ C::favicon($s) }}">
 <link rel="apple-touch-icon" href="{{ $s['logo_url'] ?: $ogImg }}">
 
 <meta property="og:type" content="website">
@@ -73,42 +68,7 @@
 </head>
 <body class="lp">
 
-<nav class="lp-nav" aria-label="Main">
-  <div class="bar">
-    <div class="nav-l">
-      <button type="button" class="theme-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="navList"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
-      <a href="/" class="logo" aria-label="{{ $s['brand_name'] }} home">{!! $brandMark !!}@unless ($s['logo_url']) {{ $s['brand_name'] }}@endunless</a>
-    </div>
-    <ul id="navList">
-      <li class="drawer-head">
-        <a href="/" class="logo" aria-label="{{ $s['brand_name'] }} home">{!! $brandMark !!}@unless ($s['logo_url']) {{ $s['brand_name'] }}@endunless</a>
-        <button type="button" class="theme-btn" id="menuClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      </li>
-      @if ($svOn)<li><a href="#services">Services</a></li>@endif
-      @if ($on('process') && !empty($it['step']))<li><a href="#process">Process</a></li>@endif
-      @if ($on('store'))<li><a href="#store">Store</a></li>@endif
-      @if ($on('work') && !empty($it['case']))<li><a href="#work">Work</a></li>@endif
-      @if ($on('team') && !empty($it['team']))<li><a href="#team">Team</a></li>@endif
-      @if ($on('faq') && !empty($it['faq']))<li><a href="#faq">FAQ</a></li>@endif
-      {{-- account links live in the mobile menu because the header buttons are hidden on phones --}}
-      @auth
-        <li class="mob"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-      @else
-        <li class="mob"><a href="{{ route('login') }}">Login</a></li>
-        <li class="mob"><a href="{{ $registerUrl }}">Register</a></li>
-      @endauth
-    </ul>
-    <div class="nav-r">
-      <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch to dark mode"></button>
-      @auth
-        <a class="btn sm dark" href="{{ route('dashboard') }}">Dashboard</a>
-      @else
-        <a class="btn sm ghost" href="{{ route('login') }}">Login</a><a class="btn sm dark" href="{{ $registerUrl }}">Register</a>
-      @endauth
-    </div>
-  </div>
-  <div class="nav-overlay" id="navOverlay"></div>
-</nav>
+@include('site-nav')
 
 <main>
 {{-- HERO --}}
@@ -124,7 +84,7 @@
     </div>
     @if ($s['hero_proof'])<p class="proof rv" style="--d:.55s">{{ $s['hero_proof'] }}</p>@endif
   </div>
-  <canvas class="lattice" data-lattice="right" aria-hidden="true"></canvas>
+  <canvas class="lattice" data-lattice="right" data-logo="@v('logo.png')" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="dock rv" style="--d:.7s">
       <div class="fig"><b>{{ $s['hero_chip_a_value'] }}</b><span class="lab"><em aria-hidden="true">{{ $s['hero_chip_a_icon'] }}</em>{{ $s['hero_chip_a_label'] }}</span></div>
@@ -269,35 +229,6 @@
 </section>
 @endif
 
-{{-- TEAM: each portrait is a tab that opens that member's message --}}
-@if ($on('team') && !empty($it['team']))
-<section class="tm" id="team">
-  <div class="wrap">
-    <div class="tm-head">
-      <span class="eyebrow">{{ $s['team_eyebrow'] }}</span>
-      <h2 class="h2">{{ C::emph($s['team_title']) }}</h2>
-      <p class="sub">{{ $s['team_sub'] }}</p>
-    </div>
-    <div class="comb rv" role="tablist" aria-label="Team members">
-      @foreach ($it['team'] as $i => $m)
-        <button type="button" class="hx" role="tab" id="member-{{ $i }}" aria-controls="message-{{ $i }}" aria-selected="{{ $i === 0 ? 'true' : 'false' }}" aria-label="{{ $m['name'] }}{{ empty($m['role']) ? '' : ', '.$m['role'] }}">
-          <span class="img">@if ($m['photo_url'])<img src="{{ $m['photo_url'] }}" alt="" data-name="{{ $m['name'] }}" loading="lazy">@else<span class="ph" aria-hidden="true"><b>{{ mb_strtoupper(mb_substr($m['name'], 0, 1)) }}</b></span>@endif</span>
-          <span class="nm">{{ $m['name'] }}</span>
-        </button>
-      @endforeach
-    </div>
-    <div class="says">
-      @foreach ($it['team'] as $i => $m)
-        <figure class="say @if ($i === 0) on @endif" role="tabpanel" id="message-{{ $i }}" aria-labelledby="member-{{ $i }}">
-          <blockquote>{{ $m['message'] }}</blockquote>
-          <figcaption><b>{{ $m['name'] }}</b>@if (!empty($m['role']))<span>{{ $m['role'] }}</span>@endif @if (!empty($m['link']))<a href="{{ $safeUrl($m['link']) }}" target="_blank" rel="noopener noreferrer" aria-label="View {{ $m['name'] }}'s profile">View profile</a>@endif</figcaption>
-        </figure>
-      @endforeach
-    </div>
-  </div>
-</section>
-@endif
-
 {{-- TESTIMONIALS --}}
 @if ($featured && $on('testimonials'))
 <section class="ts">
@@ -353,52 +284,6 @@
 @endif
 </main>
 
-{{-- FOOTER --}}
-<footer class="lp-foot">
-  <div class="wrap">
-    @if ($on('newsletter'))
-    <div class="news">
-      <div><h3>{{ $s['footer_news_title'] }}</h3><p>{{ $s['footer_news_text'] }}</p></div>
-      <form id="newsForm" novalidate>
-        <input type="email" name="email" placeholder="you@company.com" aria-label="Email address" required autocomplete="email">
-        <button class="btn">Subscribe</button>
-        <div class="msg" id="newsMsg" role="status"></div>
-      </form>
-    </div>
-    @endif
-
-    <div class="fg">
-      <div id="contact">
-        <a href="/" class="logo">{!! $brandMark !!} {{ $s['brand_name'] }}</a>
-        <p class="about">{{ $s['footer_about'] }}</p>
-        <address>
-          @if ($s['email'])<a href="mailto:{{ $s['email'] }}">{{ $s['email'] }}</a>@endif
-          @if ($s['phone'])<a href="tel:{{ preg_replace('/[^\d+]/', '', $s['phone']) }}">{{ $s['phone'] }}</a>@endif
-          @if ($s['address'])<span>{{ $s['address'] }}</span>@endif
-        </address>
-        <div class="soc">
-          @foreach ($socials as $label => $key)
-            @if ($s[$key])<a href="{{ $safeUrl($s[$key]) }}" target="_blank" rel="noopener noreferrer me">{{ $label }}</a>@endif
-          @endforeach
-        </div>
-      </div>
-      @foreach ($columns as $heading => $links)
-        <div><h4>{{ $heading }}</h4>@foreach ($links as $l)<a href="{{ $safeUrl($l['url']) }}">{{ $l['label'] }}</a>@endforeach</div>
-      @endforeach
-    </div>
-
-    <div class="bt">
-      <span>© {{ date('Y') }} {{ $s['brand_name'] }}. {{ $s['footer_copyright'] }}</span>
-      <span>{{ $s['tagline'] }}</span>
-      <a href="#top" class="totop">Back to top</a>
-    </div>
-  </div>
-</footer>
-
-<script src="@v('js/theme.js')" defer></script>
-<script src="@v('js/images.js')" defer></script>
-<script src="@v('js/lattice.js')" defer></script>
-{{-- without this script nothing would reveal the animated content, so drop the hidden start states if it fails --}}
-<script src="@v('js/landing.js')" defer onerror="document.documentElement.classList.remove('js')"></script>
+@include('site-foot')
 </body>
 </html>

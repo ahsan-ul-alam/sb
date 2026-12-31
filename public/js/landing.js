@@ -104,9 +104,9 @@
   }
 
   /* ---------- scroll-driven: header, process rail, featured quote ---------- */
-  const tl = $('.tl'), steps = $$('.st2'), reel = $('.reel'), quote = $('.big-q blockquote');
-  if (quote && !REDUCED) { split(quote, false); quote.classList.add('lit'); }
-  const words = quote ? [...quote.querySelectorAll('.w')] : [];
+  const tl = $('.tl'), steps = $$('.st2'), reel = $('.reel'), quotes = $$('.big-q blockquote, .exec blockquote');
+  if (!REDUCED) quotes.forEach(q => { split(q, false); q.classList.add('lit'); });
+  const lines = quotes.map(q => [q, [...q.querySelectorAll('.w')]]);
   let queued = false;
   function onScroll() {
     queued = false;
@@ -119,10 +119,10 @@
       steps.forEach((s, i) => { const on = s.getBoundingClientRect().top < line; s.classList.toggle('on', on); if (on) active = i; });
       if (reel) reel.style.setProperty('--n', active);
     }
-    if (words.length) {
-      const r = quote.getBoundingClientRect(), p = clamp((vh * .85 - r.top) / (vh * .45 + r.height * .5));
+    lines.forEach(([q, words]) => {
+      const r = q.getBoundingClientRect(), p = clamp((vh * .85 - r.top) / (vh * .45 + r.height * .5));
       words.forEach((w, i) => w.classList.toggle('on', i < p * words.length));
-    }
+    });
   }
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
   addEventListener('scroll', queue, {passive: true}); addEventListener('resize', queue); onScroll();

@@ -10,7 +10,7 @@ use Illuminate\Support\HtmlString;
 
 class SiteContent
 {
-    private const KEY = 'site.landing.v3';
+    private const KEY = 'site.landing.v4';
 
     public static function flush(): void
     {
@@ -38,6 +38,31 @@ class SiteContent
 
             return ['s' => $s, 'items' => $items, 'products' => $products, 'productTotal' => Product::where('is_active', true)->count()];
         });
+    }
+
+    /** The team page exists only while it is switched on and has somebody to show. */
+    public static function hasTeam(array $data): bool
+    {
+        return (bool) ($data['s']['show_team'] ?? true) && ! empty($data['items']['team']);
+    }
+
+    /** Admin-entered links: anything but web, mail, phone and on-site addresses is neutralised. */
+    public static function safeUrl(?string $url): string
+    {
+        return preg_match('~^(https?://|/|#|mailto:|tel:)~i', (string) $url) ? $url : '#';
+    }
+
+    /** Logo image, or the brand icon when no logo was uploaded. */
+    public static function brandMark(array $s): HtmlString
+    {
+        return new HtmlString($s['logo_url']
+            ? '<img src="'.e($s['logo_url']).'" alt="'.e($s['brand_name']).'" data-icon="'.e($s['brand_icon']).'">'
+            : '<i>'.e($s['brand_icon']).'</i>');
+    }
+
+    public static function favicon(array $s): string
+    {
+        return $s['logo_url'] ?: 'data:image/svg+xml,'.rawurlencode("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='#f5a300'/><text x='50' y='68' font-size='56' text-anchor='middle'>{$s['brand_icon']}</text></svg>");
     }
 
     /** Item data plus a `<field>_url` for each of its image fields. */

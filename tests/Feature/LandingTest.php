@@ -87,7 +87,7 @@ class LandingTest extends TestCase
             'show_industries' => 'class="marq"',
             'show_hero' => 'class="lp-hero"',
             'show_newsletter' => 'id="newsForm"',
-            'show_team' => 'id="team"',
+            'show_team' => 'href="/team"',
             'show_testimonials' => 'class="ts"',
         ];
 

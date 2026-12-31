@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class PublicController extends Controller
 {
@@ -25,6 +26,20 @@ class PublicController extends Controller
         }
 
         return view('landing', $data);
+    }
+
+    public function team(): View
+    {
+        $data = SiteContent::landing();
+        abort_unless(SiteContent::hasTeam($data), 404);
+        [$executives, $people] = collect($data['items']['team'])->partition(fn ($m) => ($m['group'] ?? 'team') === 'executive');
+
+        return view('team', [
+            's' => $data['s'],
+            'items' => $data['items'],
+            'executives' => $executives->values(),
+            'people' => $people->values(),
+        ]);
     }
 
     /** Live search, sorting and "show more" for the landing store; returns ready-made cards. */
@@ -78,10 +93,12 @@ class PublicController extends Controller
 
     public function sitemap(): Response
     {
-        $s = SiteContent::settings();
+        $data = SiteContent::landing();
+        $s = $data['s'];
         $lastmod = now()->toAtomString();
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             .'<url><loc>'.e(url('/')).'</loc><lastmod>'.$lastmod.'</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>'
+            .(SiteContent::hasTeam($data) ? '<url><loc>'.e(route('team')).'</loc><lastmod>'.$lastmod.'</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>' : '')
             .'</urlset>';
 
         return response($s['robots'] === 'noindex,nofollow' ? '<?xml version="1.0"?><urlset/>' : $xml, 200, ['Content-Type' => 'application/xml']);
