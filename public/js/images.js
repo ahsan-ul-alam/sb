@@ -11,6 +11,9 @@ window.placeholderHtml = function (name, extra) {
     if (!img.isConnected) return;
     var logo = img.closest('.logo');
     if (logo) {
+      // one of two theme logos is broken: the other one serves both themes
+      var twin = Array.from(logo.querySelectorAll('img')).find(function (i) { return i !== img; });
+      if (twin) { img.remove(); twin.className = ''; return; }
       var mark = document.createElement('i'), name = img.alt;
       mark.textContent = img.dataset.icon || (name || '?')[0];
       img.replaceWith(mark);

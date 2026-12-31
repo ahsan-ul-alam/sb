@@ -1,4 +1,4 @@
-/* Light by default. Dark only when the visitor picks it; the choice is remembered in this browser. */
+/* Dark by default (set in the HTML). Light only when the visitor picks it; the choice is remembered in this browser. */
 (function () {
   var root = document.documentElement;
   function current() { return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }

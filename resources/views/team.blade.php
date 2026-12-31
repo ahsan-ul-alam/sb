@@ -6,7 +6,7 @@
     $join = $items['join'] ?? [];
 @endphp
 <!doctype html>
-<html lang="{{ str_replace('_', '-', $s['locale']) }}">
+<html data-theme="dark" lang="{{ str_replace('_', '-', $s['locale']) }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -24,7 +24,7 @@
 <meta property="og:image" content="{{ C::ogImage($s) }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.removeAttribute('data-theme')}catch(e){}</script>
 <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="@v('css/app.css')">
 <link rel="stylesheet" href="@v('css/landing.css')">

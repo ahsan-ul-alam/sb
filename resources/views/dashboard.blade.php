@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html data-theme="dark" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>Dashboard — {{ $brand['name'] }}</title>
 <meta name="robots" content="noindex,nofollow">
-<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<script>try{if(localStorage.getItem('theme')==='light')document.documentElement.removeAttribute('data-theme')}catch(e){}</script>
 <link rel="icon" href="{{ $brand['favicon'] }}">
 <link rel="stylesheet" href="@v('css/app.css')">
 </head>
@@ -17,7 +17,7 @@
     <div class="right">
       <span class="who">{{ auth()->user()->name }}</span>
       <span class="badge-role">{{ auth()->user()->role }}</span>
-      <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch to dark mode"></button>
+      <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch to light mode"></button>
       <button class="btn ghost sm bell" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21.5h4"/></svg><b id="bellN" hidden>0</b></button>
       <button class="btn ghost sm" id="logout">Logout</button>
     </div>

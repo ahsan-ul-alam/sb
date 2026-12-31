@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-theme="dark" lang="en">
 
 <head>
   <meta charset="utf-8">
@@ -8,13 +8,13 @@
   <title>Sign in — {{ $brand['name'] }}</title>
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="{{ $brand['theme'] }}">
-  <script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark') } catch (e) { }</script>
+  <script>try { if (localStorage.getItem('theme')==='light')document.documentElement.removeAttribute('data-theme') } catch (e) { }</script>
   <link rel="icon" href="{{ $brand['favicon'] }}">
   <link rel="stylesheet" href="@v('css/app.css')">
 </head>
 
 <body>
-  <button type="button" class="theme-btn auth-theme" data-theme-toggle aria-label="Switch to dark mode"></button>
+  <button type="button" class="theme-btn auth-theme" data-theme-toggle aria-label="Switch to light mode"></button>
   <div class="auth">
     <div class="auth-art" aria-hidden="true"><canvas class="lattice" data-lattice="center"></canvas></div>
     <main class="auth-main"><div class="auth-box">

@@ -10,12 +10,12 @@ use Illuminate\Support\HtmlString;
 
 class SiteContent
 {
-    private const KEY = 'site.landing.v5';
+    private const KEY = 'site.landing.v6';
 
     public static function flush(): void
     {
         Cache::forget(self::KEY);
-        Cache::forget('site.brand.v3');
+        Cache::forget('site.brand.v4');
         foreach (range(1, 24) as $n) {
             Cache::forget('site.products.full.'.$n);
         }
@@ -62,10 +62,16 @@ class SiteContent
     public static function brandMark(array $s): HtmlString
     {
         return new HtmlString(match (true) {
-            (bool) $s['logo_url'] => '<img src="'.e($s['logo_url']).'" alt="'.e($s['brand_name']).'" data-icon="'.e($s['brand_icon']).'">',
+            $s['logo_url'] !== $s['logo_white_url'] => self::logoImage($s, 'logo_url', 'on-light').self::logoImage($s, 'logo_white_url', 'on-dark'),
+            (bool) $s['logo_url'] => self::logoImage($s, 'logo_url'),
             self::usesOwnArtwork($s) => '<span class="wordmark" role="img" aria-label="'.e($s['brand_name']).'"></span>',
             default => '<i>'.e($s['brand_icon']).'</i> '.e($s['brand_name']),
         });
+    }
+
+    private static function logoImage(array $s, string $key, string $class = ''): string
+    {
+        return '<img src="'.e($s[$key]).'" alt="'.e($s['brand_name']).'" data-icon="'.e($s['brand_icon']).'"'.($class ? ' class="'.$class.'"' : '').'>';
     }
 
     /** Uploaded favicon, else the Sellbees bee, else the uploaded logo or the brand icon. */
@@ -140,10 +146,14 @@ class SiteContent
         $stored = Setting::all()->flatMap(fn ($row) => $row->value)->all();
         $s = array_replace(SiteSchema::defaults(), array_filter($stored, fn ($v) => $v !== null));
 
-        foreach (['logo', 'favicon', 'og_image'] as $img) {
+        foreach (['logo', 'logo_white', 'favicon', 'og_image'] as $img) {
             // relative path (cache-safe across hosts); absolutised with url() where needed (OG tags, schema)
             $s[$img.'_url'] = $s[$img] ? '/storage/'.ltrim($s[$img], '/') : null;
         }
+
+        // a single uploaded logo serves both themes
+        $s['logo_url'] ??= $s['logo_white_url'];
+        $s['logo_white_url'] ??= $s['logo_url'];
 
         return $s;
     }
@@ -151,7 +161,7 @@ class SiteContent
     /** Tiny cached subset used by auth/dashboard screens. */
     public static function brand(): array
     {
-        return Cache::rememberForever('site.brand.v3', function () {
+        return Cache::rememberForever('site.brand.v4', function () {
             $s = self::settings();
 
             return ['name' => $s['brand_name'], 'mark' => (string) self::brandMark($s), 'favicon' => self::favicon($s), 'currency' => $s['currency_symbol'], 'theme' => $s['theme_color']];

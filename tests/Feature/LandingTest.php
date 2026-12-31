@@ -115,7 +115,7 @@ class LandingTest extends TestCase
         $this->assertStringNotContainsString('id="services"', $html);
     }
 
-    public function test_theme_is_light_by_default_with_manual_dark_toggle_only(): void
+    public function test_theme_is_dark_by_default_with_manual_light_toggle_only(): void
     {
         foreach (['app', 'landing'] as $file) {
             $css = file_get_contents(public_path("css/$file.css"));
@@ -123,9 +123,12 @@ class LandingTest extends TestCase
         }
         $this->assertStringContainsString('[data-theme="dark"]', file_get_contents(public_path('css/app.css')));
 
-        $this->get('/')->assertOk()->assertSee('data-theme-toggle', false)->assertDontSee('data-theme="dark"', false);
-        $this->get('/login')->assertOk()->assertSee('data-theme-toggle', false);
-        $this->actingAs(User::factory()->create())->get('/dashboard')->assertOk()->assertSee('data-theme-toggle', false);
+        $this->actingAs(User::factory()->create());
+        foreach (['/', '/team', '/dashboard'] as $page) {
+            $this->get($page)->assertOk()->assertSee('data-theme-toggle', false)->assertSee('<html data-theme="dark"', false);
+        }
+        auth()->logout();
+        $this->get('/login')->assertOk()->assertSee('data-theme-toggle', false)->assertSee('<html data-theme="dark"', false);
     }
 
     public function test_assets_are_versioned_relative_and_https_aware_in_production(): void
@@ -196,6 +199,31 @@ class LandingTest extends TestCase
 
         $svg = UploadedFile::fake()->createWithContent('x.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
         $this->post('/admin/site/settings/general', ['favicon' => $svg], ['Accept' => 'application/json'])->assertJsonValidationErrors('favicon');
+    }
+
+    public function test_white_and_dark_logos_are_uploaded_separately_and_one_alone_serves_both_themes(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $save = fn (array $data) => $this->post('/admin/site/settings/general', ['brand_name' => 'Sellbees'] + $data, ['Accept' => 'application/json'])->assertOk();
+
+        $save(['logo_white' => UploadedFile::fake()->image('white.png')]);
+        $white = SiteContent::settings()['logo_white_url'];
+        foreach (['/', '/team', '/dashboard'] as $page) {
+            $this->get($page)->assertOk()->assertSee('<img src="'.$white.'"', false)->assertDontSee('class="on-', false)->assertDontSee('class="wordmark"', false);
+        }
+
+        $save(['logo' => UploadedFile::fake()->image('dark.png')]);
+        $dark = SiteContent::settings()['logo_url'];
+        $this->assertNotSame($white, $dark);
+        foreach (['/', '/team', '/dashboard'] as $page) {
+            $html = $this->get($page)->assertOk()->getContent();
+            $this->assertMatchesRegularExpression('~<img src="'.preg_quote($dark).'"[^>]* class="on-light"><img src="'.preg_quote($white).'"[^>]* class="on-dark">~', $html);
+        }
+
+        $save(['logo_remove' => '1', 'logo_white_remove' => '1']);
+        $this->get('/')->assertOk()->assertSee('class="wordmark"', false);
+        $this->assertSame([], Storage::disk('public')->allFiles('site'));
     }
 
     public function test_newsletter_subscribe(): void

@@ -34,7 +34,7 @@
       @endauth
     </ul>
     <div class="nav-r">
-      <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch to dark mode"></button>
+      <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch to light mode"></button>
       @auth
         <a class="btn sm dark" href="{{ route('dashboard') }}">Dashboard</a>
       @else

@@ -53,7 +53,8 @@ class SiteSchema
             'general' => ['label' => 'General & contact', 'fields' => [
                 $f('brand_name', 'Brand name', 'text', 'Sellbees'),
                 $f('brand_icon', 'Brand emoji / icon (used if no logo)', 'text', '🐝'),
-                $f('logo', 'Logo image (optional)', 'image'),
+                $f('logo_white', 'White logo — shown on the black theme and in the footer (PNG with a transparent background)', 'image', '', ['bg' => '#0b0e11']),
+                $f('logo', 'Dark logo — shown on the light theme (PNG with a transparent background)', 'image', '', ['bg' => '#ffffff']),
                 $f('favicon', 'Favicon — browser tab icon (square PNG or ICO, up to 1 MB)', 'image', '', ['mimes' => 'png,ico,jpg,jpeg,gif,webp', 'max' => 1024]),
                 $f('tagline', 'Tagline', 'text', 'Build the brand. Own the market.'),
                 $f('email', 'Contact email', 'text', 'hello@sellbees.com'),
