@@ -19,8 +19,7 @@
   <div class="auth">
     <div class="auth-art" aria-hidden="true"><canvas class="lattice" data-lattice="center"></canvas></div>
     <main class="auth-main"><div class="auth-box">
-      <a href="/" class="logo">@if ($brand['logo'])<img src="{{ $brand['logo'] }}"
-      alt="{{ $brand['name'] }}" data-icon="{{ $brand['icon'] }}">@else<i>{{ $brand['icon'] }}</i> {{ $brand['name'] }}@endif</a>
+      <a href="/" class="logo">{!! $brand['mark'] !!}</a>
       <h1 id="title">Welcome back</h1>
       <p class="sub" id="sub">Sign in to browse products and send requests.</p>
       <div class="tabs"><button class="on" data-m="login">Login</button><button data-m="register">Register</button>

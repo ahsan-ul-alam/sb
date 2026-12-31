@@ -12,11 +12,11 @@
   <div class="bar">
     <div class="nav-l">
       <button type="button" class="theme-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="navList"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
-      <a href="/" class="logo" aria-label="{{ $s['brand_name'] }} home">{{ $brandMark }}@unless ($s['logo_url']) {{ $s['brand_name'] }}@endunless</a>
+      <a href="/" class="logo" aria-label="{{ $s['brand_name'] }} home">{{ $brandMark }}</a>
     </div>
     <ul id="navList">
       <li class="drawer-head">
-        <a href="/" class="logo" aria-label="{{ $s['brand_name'] }} home">{{ $brandMark }}@unless ($s['logo_url']) {{ $s['brand_name'] }}@endunless</a>
+        <a href="/" class="logo" aria-label="{{ $s['brand_name'] }} home">{{ $brandMark }}</a>
         <button type="button" class="theme-btn" id="menuClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </li>
       @if ($on('services') && !empty($it['service']))<li><a href="{{ $home }}#services">Services</a></li>@endif

@@ -198,6 +198,9 @@ th{color:var(--muted);font-size:.88rem;font-weight:500}
 /* uploaded logo: natural proportions, no crop */
 .logo img{height:38px;width:auto;max-width:200px;object-fit:contain;display:block}
 .app-top .logo img{height:34px}
+/* the Sellbees artwork as a mask, so that the letters can follow the theme */
+.wordmark{display:block;height:42px;aspect-ratio:2048/621;margin-left:-3px;background:linear-gradient(90deg,#f9a602 30%,var(--word,#353535) 0);-webkit-mask:url(../logo.png) center/contain no-repeat;mask:url(../logo.png) center/contain no-repeat}
+:root[data-theme="dark"] .wordmark,.lp-foot .wordmark{--word:#eef2f4}
 
 /* theme toggle */
 .theme-btn svg,.bell svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}

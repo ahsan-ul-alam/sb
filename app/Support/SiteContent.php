@@ -15,7 +15,7 @@ class SiteContent
     public static function flush(): void
     {
         Cache::forget(self::KEY);
-        Cache::forget('site.brand');
+        Cache::forget('site.brand.v2');
         foreach (range(1, 24) as $n) {
             Cache::forget('site.products.full.'.$n);
         }
@@ -52,16 +52,28 @@ class SiteContent
         return preg_match('~^(https?://|/|#|mailto:|tel:)~i', (string) $url) ? $url : '#';
     }
 
-    /** Logo image, or the brand icon when no logo was uploaded. */
+    /** The Sellbees artwork ships with the site; it steps aside for an uploaded logo or another brand name. */
+    private static function usesOwnArtwork(array $s): bool
+    {
+        return ! $s['logo_url'] && mb_strtolower(trim($s['brand_name'])) === 'sellbees';
+    }
+
+    /** Content of a logo link: uploaded logo, Sellbees artwork, or the brand icon with the name. */
     public static function brandMark(array $s): HtmlString
     {
-        return new HtmlString($s['logo_url']
-            ? '<img src="'.e($s['logo_url']).'" alt="'.e($s['brand_name']).'" data-icon="'.e($s['brand_icon']).'">'
-            : '<i>'.e($s['brand_icon']).'</i>');
+        return new HtmlString(match (true) {
+            (bool) $s['logo_url'] => '<img src="'.e($s['logo_url']).'" alt="'.e($s['brand_name']).'" data-icon="'.e($s['brand_icon']).'">',
+            self::usesOwnArtwork($s) => '<span class="wordmark" role="img" aria-label="'.e($s['brand_name']).'"></span>',
+            default => '<i>'.e($s['brand_icon']).'</i> '.e($s['brand_name']),
+        });
     }
 
     public static function favicon(array $s): string
     {
+        if (self::usesOwnArtwork($s)) {
+            return '/icon.png';
+        }
+
         return $s['logo_url'] ?: 'data:image/svg+xml,'.rawurlencode("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='#f5a300'/><text x='50' y='68' font-size='56' text-anchor='middle'>{$s['brand_icon']}</text></svg>");
     }
 
@@ -135,10 +147,10 @@ class SiteContent
     /** Tiny cached subset used by auth/dashboard screens. */
     public static function brand(): array
     {
-        return Cache::rememberForever('site.brand', function () {
+        return Cache::rememberForever('site.brand.v2', function () {
             $s = self::settings();
 
-            return ['name' => $s['brand_name'], 'icon' => $s['brand_icon'], 'logo' => $s['logo_url'], 'currency' => $s['currency_symbol'], 'theme' => $s['theme_color']];
+            return ['name' => $s['brand_name'], 'mark' => (string) self::brandMark($s), 'currency' => $s['currency_symbol'], 'theme' => $s['theme_color']];
         });
     }
 

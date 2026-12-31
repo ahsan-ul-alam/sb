@@ -160,6 +160,20 @@ class LandingTest extends TestCase
             ->assertSee('id="navOverlay"', false); // left drawer: dim overlay
     }
 
+    public function test_sellbees_artwork_gives_way_to_another_brand_name(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        foreach (['/', '/login'] as $page) {
+            $this->get($page)->assertOk()->assertSee('class="wordmark"', false);
+        }
+
+        $this->actingAs($admin)->postJson('/admin/site/settings/general', ['brand_name' => 'Other <Co>', 'brand_icon' => '*'])->assertOk();
+
+        foreach (['/', '/dashboard'] as $page) {
+            $this->get($page)->assertOk()->assertDontSee('class="wordmark"', false)->assertSee('<i>*</i> Other &lt;Co&gt;', false);
+        }
+    }
+
     public function test_newsletter_subscribe(): void
     {
         $this->postJson('/subscribe', ['email' => 'a@b.co'])->assertOk();

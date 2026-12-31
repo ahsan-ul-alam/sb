@@ -13,7 +13,7 @@
 <body>
 <header class="app-top">
   <div class="wrap">
-    <a href="/" class="logo">@if ($brand['logo'])<img src="{{ $brand['logo'] }}" alt="{{ $brand['name'] }}" data-icon="{{ $brand['icon'] }}">@else<i>{{ $brand['icon'] }}</i> {{ $brand['name'] }}@endif</a>
+    <a href="/" class="logo">{!! $brand['mark'] !!}</a>
     <div class="right">
       <span class="who">{{ auth()->user()->name }}</span>
       <span class="badge-role">{{ auth()->user()->role }}</span>

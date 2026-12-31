@@ -22,7 +22,7 @@
 
     <div class="fg">
       <div id="contact">
-        <a href="/" class="logo">{{ C::brandMark($s) }} {{ $s['brand_name'] }}</a>
+        <a href="/" class="logo">{{ C::brandMark($s) }}@if ($s['logo_url']) {{ $s['brand_name'] }}@endif</a>
         <p class="about">{{ $s['footer_about'] }}</p>
         <address>
           @if ($s['email'])<a href="mailto:{{ $s['email'] }}">{{ $s['email'] }}</a>@endif
