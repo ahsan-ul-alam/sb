@@ -42,7 +42,7 @@
 @if ($s['bing_verification'])<meta name="msvalidate.01" content="{{ $s['bing_verification'] }}">@endif
 <meta name="author" content="{{ $s['brand_name'] }}">
 <link rel="icon" href="{{ C::favicon($s) }}">
-<link rel="apple-touch-icon" href="{{ $s['logo_url'] ?: $ogImg }}">
+<link rel="apple-touch-icon" href="{{ $s['favicon_url'] ?: ($s['logo_url'] ?: '/icon.png') }}">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ $s['brand_name'] }}">

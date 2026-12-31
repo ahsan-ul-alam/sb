@@ -54,6 +54,7 @@ class SiteSchema
                 $f('brand_name', 'Brand name', 'text', 'Sellbees'),
                 $f('brand_icon', 'Brand emoji / icon (used if no logo)', 'text', '🐝'),
                 $f('logo', 'Logo image (optional)', 'image'),
+                $f('favicon', 'Favicon — browser tab icon (square PNG or ICO, up to 1 MB)', 'image', '', ['mimes' => 'png,ico,jpg,jpeg,gif,webp', 'max' => 1024]),
                 $f('tagline', 'Tagline', 'text', 'Build the brand. Own the market.'),
                 $f('email', 'Contact email', 'text', 'hello@sellbees.com'),
                 $f('phone', 'Phone', 'text', '+1 (555) 010-2030'),

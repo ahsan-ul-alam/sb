@@ -122,7 +122,8 @@ class SiteAdminController extends Controller
         $rules = [];
         foreach ($fields as $f) {
             $rules[$f['key']] = match ($f['type']) {
-                'image' => ['nullable', 'image', 'max:4096'],
+                // the generic image rule does not know .ico files, so a field can list its own types (never svg: it can carry scripts)
+                'image' => ['nullable', isset($f['mimes']) ? 'mimes:'.$f['mimes'] : 'image', 'max:'.($f['max'] ?? 4096)],
                 'bool' => ['nullable', 'boolean'],
                 'number' => [empty($f['required']) ? 'nullable' : 'required', 'numeric', 'min:0', 'max:100000000'],
                 'select' => ['nullable', Rule::in(array_map('strval', array_keys($f['options'])))],

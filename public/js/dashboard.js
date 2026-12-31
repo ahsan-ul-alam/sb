@@ -241,7 +241,7 @@ function fieldHtml(f, val) {
     case 'color': return `${label}<input id="f_${n}" name="${n}" type="color" value="${esc(v || '#f5a300')}" style="height:44px;padding:4px">`;
     case 'select': return `${label}<select id="f_${n}" name="${n}">${Object.entries(f.options).map(([k, l]) => `<option value="${esc(k)}" ${String(v) === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
     case 'bool': return `<label class="check"><input type="checkbox" name="${n}" value="1" ${v === true || v === 1 || v === '1' ? 'checked' : ''}> ${esc(f.label)}</label>`;
-    case 'image': return `${label}${v ? `<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><img src="${esc(site.image_base + v)}" alt="" style="height:56px;border-radius:8px;border:1px solid var(--line)"><label class="check" style="margin:0"><input type="checkbox" name="${n}_remove" value="1"> Remove</label></div>` : ''}<input id="f_${n}" name="${n}" type="file" accept="image/*">`;
+    case 'image': return `${label}${v ? `<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><img src="${esc(site.image_base + v)}" alt="" style="height:56px;border-radius:8px;border:1px solid var(--line)"><label class="check" style="margin:0"><input type="checkbox" name="${n}_remove" value="1"> Remove</label></div>` : ''}<input id="f_${n}" name="${n}" type="file" accept="${f.mimes ? esc(f.mimes.split(',').map(x => '.' + x).join(',')) : 'image/*'}">`;
     default: return `${label}<input id="f_${n}" name="${n}" value="${esc(v)}" ${f.required ? 'required' : ''}>`;
   }
 }

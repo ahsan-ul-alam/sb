@@ -10,12 +10,12 @@ use Illuminate\Support\HtmlString;
 
 class SiteContent
 {
-    private const KEY = 'site.landing.v4';
+    private const KEY = 'site.landing.v5';
 
     public static function flush(): void
     {
         Cache::forget(self::KEY);
-        Cache::forget('site.brand.v2');
+        Cache::forget('site.brand.v3');
         foreach (range(1, 24) as $n) {
             Cache::forget('site.products.full.'.$n);
         }
@@ -68,8 +68,12 @@ class SiteContent
         });
     }
 
+    /** Uploaded favicon, else the Sellbees bee, else the uploaded logo or the brand icon. */
     public static function favicon(array $s): string
     {
+        if ($s['favicon_url']) {
+            return $s['favicon_url'];
+        }
         if (self::usesOwnArtwork($s)) {
             return '/icon.png';
         }
@@ -136,7 +140,7 @@ class SiteContent
         $stored = Setting::all()->flatMap(fn ($row) => $row->value)->all();
         $s = array_replace(SiteSchema::defaults(), array_filter($stored, fn ($v) => $v !== null));
 
-        foreach (['logo', 'og_image'] as $img) {
+        foreach (['logo', 'favicon', 'og_image'] as $img) {
             // relative path (cache-safe across hosts); absolutised with url() where needed (OG tags, schema)
             $s[$img.'_url'] = $s[$img] ? '/storage/'.ltrim($s[$img], '/') : null;
         }
@@ -147,10 +151,10 @@ class SiteContent
     /** Tiny cached subset used by auth/dashboard screens. */
     public static function brand(): array
     {
-        return Cache::rememberForever('site.brand.v2', function () {
+        return Cache::rememberForever('site.brand.v3', function () {
             $s = self::settings();
 
-            return ['name' => $s['brand_name'], 'mark' => (string) self::brandMark($s), 'currency' => $s['currency_symbol'], 'theme' => $s['theme_color']];
+            return ['name' => $s['brand_name'], 'mark' => (string) self::brandMark($s), 'favicon' => self::favicon($s), 'currency' => $s['currency_symbol'], 'theme' => $s['theme_color']];
         });
     }
 

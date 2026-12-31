@@ -6,6 +6,8 @@ use App\Models\Product;
 use App\Models\User;
 use App\Support\SiteContent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class LandingTest extends TestCase
@@ -172,6 +174,28 @@ class LandingTest extends TestCase
         foreach (['/', '/dashboard'] as $page) {
             $this->get($page)->assertOk()->assertDontSee('class="wordmark"', false)->assertSee('<i>*</i> Other &lt;Co&gt;', false);
         }
+    }
+
+    public function test_every_page_has_a_favicon_and_an_uploaded_one_replaces_it(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->assertGreaterThan(0, filesize(public_path('favicon.ico')));
+        foreach (['/', '/team', '/login'] as $page) {
+            $this->get($page)->assertOk()->assertSee('rel="icon" href="/icon.png"', false);
+        }
+
+        $ico = UploadedFile::fake()->createWithContent('favicon.ico', file_get_contents(public_path('favicon.ico')));
+        $this->actingAs($admin)->post('/admin/site/settings/general', ['brand_name' => 'Sellbees', 'favicon' => $ico], ['Accept' => 'application/json'])->assertOk();
+
+        $url = SiteContent::settings()['favicon_url'];
+        $this->assertStringEndsWith('.ico', $url);
+        foreach (['/', '/team', '/dashboard'] as $page) {
+            $this->get($page)->assertOk()->assertSee('rel="icon" href="'.$url.'"', false);
+        }
+
+        $svg = UploadedFile::fake()->createWithContent('x.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+        $this->post('/admin/site/settings/general', ['favicon' => $svg], ['Accept' => 'application/json'])->assertJsonValidationErrors('favicon');
     }
 
     public function test_newsletter_subscribe(): void
